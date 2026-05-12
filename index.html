@@ -1,0 +1,1206 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PyVibe 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a12;
+  --surface: #12121e;
+  --card: #1a1a2e;
+  --py-yellow: #FFD43B;
+  --py-blue: #4B8BBE;
+  --accent: #00f5c4;
+  --pink: #ff6b9d;
+  --text: #e8e8f0;
+  --muted: #7a7a9a;
+  --border: rgba(255,212,59,0.15);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;user-select:none;}
+#deck{width:100vw;height:100vh;position:relative;}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:76px 80px 80px;opacity:0;pointer-events:none;transform:translateX(60px);transition:opacity .45s ease,transform .45s ease;text-align:center;}
+.slide.active{opacity:1;pointer-events:all;transform:translateX(0);}
+.slide.exit{opacity:0;transform:translateX(-60px);}
+
+/* TOPBAR */
+#topbar{position:fixed;top:0;left:0;right:0;height:56px;background:rgba(10,10,18,.96);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:100;backdrop-filter:blur(10px);}
+.logos{display:flex;align-items:center;gap:10px;}
+.ieee-logo{font-family:'Space Mono',monospace;font-size:11px;color:var(--py-blue);border:1.5px solid var(--py-blue);padding:3px 8px;border-radius:3px;letter-spacing:2px;font-weight:700;}
+.cs-badge{font-size:10px;padding:3px 7px;border-radius:3px;font-family:'Space Mono',monospace;letter-spacing:.5px;background:rgba(75,139,190,.14);color:var(--py-blue);border:1px solid rgba(75,139,190,.3);}
+.ci-badge{font-size:10px;padding:3px 7px;border-radius:3px;font-family:'Space Mono',monospace;letter-spacing:.5px;background:rgba(0,245,196,.1);color:var(--accent);border:1px solid rgba(0,245,196,.25);}
+.sep{color:var(--muted);font-size:14px;}
+.pyvibe-brand{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;letter-spacing:-.5px;}
+.pyvibe-brand .py{color:var(--py-yellow);}
+.pyvibe-brand .vibe{color:var(--py-blue);}
+#slide-counter{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);}
+
+/* NAV */
+#nav{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;z-index:100;}
+.nav-btn{background:var(--card);border:1px solid var(--border);color:var(--text);width:46px;height:46px;border-radius:50%;cursor:pointer;font-size:18px;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+.nav-btn:hover{background:var(--py-yellow);color:#000;border-color:var(--py-yellow);transform:scale(1.08);}
+.dots{display:flex;gap:8px;align-items:center;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted);cursor:pointer;transition:all .2s;}
+.dot.active{background:var(--py-yellow);transform:scale(1.5);}
+
+/* keyboard hint */
+#keyhint{position:fixed;bottom:26px;right:28px;font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;}
+
+/* ── SLIDE 0 TITLE ── */
+#s0{background:radial-gradient(ellipse at 65% 45%,#16163a 0%,var(--bg) 68%);}
+#s0::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23FFD43B' fill-opacity='0.035'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/svg%3E");}
+.t-eyebrow{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:18px;animation:fadeUp .7s .2s both;}
+.t-main{font-size:clamp(70px,11vw,120px);font-weight:800;line-height:.88;margin-bottom:18px;animation:fadeUp .7s .3s both;}
+.t-main .py{color:var(--py-yellow);}
+.t-main .vibe{color:var(--py-blue);}
+.t-sub{font-size:17px;color:var(--muted);margin-bottom:36px;animation:fadeUp .7s .4s both;}
+.t-tags{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;animation:fadeUp .7s .5s both;}
+.tag{padding:7px 16px;border-radius:40px;font-size:12px;font-family:'Space Mono',monospace;}
+.tag-y{background:rgba(255,212,59,.1);color:var(--py-yellow);border:1px solid rgba(255,212,59,.3);}
+.tag-b{background:rgba(75,139,190,.12);color:var(--py-blue);border:1px solid rgba(75,139,190,.3);}
+.tag-g{background:rgba(0,245,196,.08);color:var(--accent);border:1px solid rgba(0,245,196,.2);}
+.year-badge{position:absolute;top:76px;right:80px;font-family:'Space Mono',monospace;font-size:12px;color:var(--py-yellow);border:1px solid var(--border);padding:5px 12px;border-radius:4px;animation:fadeUp .7s .6s both;}
+.snake-deco{position:absolute;bottom:90px;right:70px;font-size:80px;opacity:.07;animation:float 4s ease-in-out infinite;}
+
+/* ── SHARED ── */
+.slide-label{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:10px;}
+.slide-title{font-size:clamp(30px,3.8vw,50px);font-weight:800;margin-bottom:28px;line-height:1.1;}
+.slide-title .hl{color:var(--py-yellow);}
+.slide-title .hl2{color:var(--py-blue);}
+
+/* CARDS GRID */
+.cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:100%;max-width:880px;}
+.concept-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:26px 20px;text-align:left;transition:transform .2s,border-color .2s;cursor:default;}
+.concept-card:hover{transform:translateY(-5px);border-color:var(--py-yellow);}
+.card-icon{font-size:34px;margin-bottom:12px;}
+.card-title{font-weight:700;font-size:15px;margin-bottom:7px;color:var(--py-yellow);}
+.card-desc{font-size:13px;color:var(--muted);line-height:1.6;}
+
+/* CODE BLOCK */
+.code-wrap{background:#0d0d1a;border:1px solid rgba(75,139,190,.25);border-radius:12px;padding:22px 26px;width:100%;max-width:780px;text-align:left;position:relative;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.9;}
+.code-wrap .lang-tag{position:absolute;top:-11px;left:20px;background:var(--py-blue);color:#fff;font-size:10px;padding:2px 10px;border-radius:20px;font-family:'Space Mono',monospace;letter-spacing:1px;}
+.kw{color:#cc99cd;}.fn{color:var(--py-yellow);}.str{color:#7ec699;}.num{color:#f08d49;}.com{color:#5a5a7a;font-style:italic;}.var{color:#9cdcfe;}.op{color:var(--accent);}
+
+/* INTERACTIVE REPL */
+.repl-container{width:100%;max-width:760px;}
+.repl-header{background:#111122;border:1px solid rgba(75,139,190,.3);border-bottom:none;border-radius:12px 12px 0 0;padding:10px 18px;display:flex;align-items:center;gap:8px;}
+.repl-dot{width:12px;height:12px;border-radius:50%;}
+.rd1{background:#ff5f57;}.rd2{background:#febc2e;}.rd3{background:#28c840;}
+.repl-title{margin-left:8px;font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);}
+.repl-body{background:#0a0a14;border:1px solid rgba(75,139,190,.3);border-top:none;border-radius:0 0 12px 12px;padding:16px 18px;}
+#repl-input{width:100%;background:transparent;border:none;outline:none;color:var(--py-yellow);font-family:'JetBrains Mono',monospace;font-size:14px;caret-color:var(--accent);}
+#repl-output{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent);min-height:28px;margin-top:10px;white-space:pre-wrap;line-height:1.7;}
+.repl-hint{font-size:11px;color:var(--muted);margin-top:8px;font-family:'Space Mono',monospace;}
+.run-btn{margin-top:12px;background:var(--py-yellow);color:#000;border:none;padding:9px 22px;border-radius:8px;font-family:'Space Mono',monospace;font-size:12px;cursor:pointer;font-weight:700;letter-spacing:1px;transition:all .2s;}
+.run-btn:hover{background:#fff;transform:scale(1.04);}
+
+/* QUIZ */
+.quiz-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:30px 34px;max-width:680px;width:100%;text-align:left;}
+.quiz-q{font-size:17px;font-weight:600;margin-bottom:22px;color:var(--text);line-height:1.55;}
+.quiz-options{display:flex;flex-direction:column;gap:11px;}
+.q-opt{background:#0f0f1e;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:13px 18px;cursor:pointer;font-size:13px;transition:all .2s;display:flex;align-items:center;gap:12px;font-family:'JetBrains Mono',monospace;color:var(--text);}
+.q-opt:hover{border-color:var(--py-blue);background:rgba(75,139,190,.08);}
+.q-opt.correct{border-color:var(--accent)!important;background:rgba(0,245,196,.1)!important;color:var(--accent);}
+.q-opt.wrong{border-color:var(--pink)!important;background:rgba(255,107,157,.08)!important;color:var(--pink);}
+.q-opt.disabled{pointer-events:none;}
+.opt-badge{width:26px;height:26px;border-radius:6px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;}
+#quiz-feedback{margin-top:16px;font-size:14px;font-weight:600;min-height:22px;}
+#quiz-feedback.ok{color:var(--accent);}
+#quiz-feedback.fail{color:var(--pink);}
+.next-quiz-btn{margin-top:14px;background:var(--py-blue);color:#fff;border:none;padding:9px 20px;border-radius:8px;font-family:'Space Mono',monospace;font-size:11px;cursor:pointer;font-weight:700;display:none;transition:all .2s;}
+.next-quiz-btn:hover{background:var(--py-yellow);color:#000;}
+
+/* VARIABLES SLIDE */
+.var-demo{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:820px;width:100%;}
+.var-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 22px;text-align:left;}
+.var-card h4{font-size:13px;font-family:'Space Mono',monospace;color:var(--py-yellow);margin-bottom:12px;letter-spacing:1px;}
+.dtype-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px;font-family:'JetBrains Mono',monospace;}
+.dtype-badge{padding:2px 8px;border-radius:4px;font-size:10px;font-family:'Space Mono',monospace;letter-spacing:.5px;}
+.dt-int{background:rgba(240,141,73,.15);color:#f08d49;border:1px solid rgba(240,141,73,.3);}
+.dt-str{background:rgba(126,198,153,.12);color:#7ec699;border:1px solid rgba(126,198,153,.3);}
+.dt-float{background:rgba(204,153,205,.12);color:#cc99cd;border:1px solid rgba(204,153,205,.3);}
+.dt-bool{background:rgba(0,245,196,.1);color:var(--accent);border:1px solid rgba(0,245,196,.25);}
+.dt-list{background:rgba(75,139,190,.12);color:var(--py-blue);border:1px solid rgba(75,139,190,.3);}
+
+/* TYPE GUESSER GAME */
+.game-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px 32px;max-width:660px;width:100%;}
+.game-score{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);margin-bottom:18px;display:flex;justify-content:space-between;}
+.game-score span{color:var(--py-yellow);}
+.game-value{font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:600;color:var(--text);margin-bottom:22px;text-align:center;padding:16px;background:#0f0f1e;border-radius:10px;border:1px solid rgba(255,255,255,.05);}
+.dtype-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.dtype-btn{padding:10px 18px;border-radius:8px;font-family:'Space Mono',monospace;font-size:12px;cursor:pointer;border:1.5px solid;transition:all .2s;font-weight:700;}
+.dtype-btn:hover{transform:scale(1.06);}
+.btn-int{color:#f08d49;border-color:#f08d49;background:rgba(240,141,73,.08);}
+.btn-float{color:#cc99cd;border-color:#cc99cd;background:rgba(204,153,205,.08);}
+.btn-str{color:#7ec699;border-color:#7ec699;background:rgba(126,198,153,.08);}
+.btn-bool{color:var(--accent);border-color:var(--accent);background:rgba(0,245,196,.06);}
+.btn-list{color:var(--py-blue);border-color:var(--py-blue);background:rgba(75,139,190,.08);}
+#game-feedback{margin-top:16px;text-align:center;font-size:15px;font-weight:600;min-height:24px;}
+
+/* AGENDA */
+.agenda-list{display:flex;flex-direction:column;gap:14px;max-width:620px;width:100%;}
+.agenda-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 22px;display:flex;align-items:center;gap:18px;text-align:left;transition:border-color .2s;}
+.agenda-item:hover{border-color:var(--py-yellow);}
+.ag-num{font-family:'Space Mono',monospace;font-size:20px;font-weight:700;color:var(--py-yellow);width:36px;flex-shrink:0;}
+.ag-text h4{font-size:16px;font-weight:700;color:var(--text);}
+.ag-text p{font-size:12px;color:var(--muted);margin-top:3px;}
+
+/* OUTRO */
+#s_end{background:radial-gradient(ellipse at 40% 55%,#0d1a2e 0%,var(--bg) 65%);}
+.end-big{font-size:clamp(50px,8vw,90px);font-weight:800;line-height:.9;margin-bottom:20px;animation:fadeUp .7s .2s both;}
+.end-big .py{color:var(--py-yellow);}
+.end-big .vibe{color:var(--py-blue);}
+.end-sub{font-size:16px;color:var(--muted);animation:fadeUp .7s .35s both;margin-bottom:30px;}
+.clap-row{display:flex;gap:16px;justify-content:center;animation:fadeUp .7s .5s both;font-size:36px;}
+.presenter-badge{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 28px;animation:fadeUp .7s .6s both;margin-top:6px;}
+.presenter-badge p{font-size:12px;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:1px;}
+.presenter-badge h3{font-size:17px;font-weight:700;color:var(--text);margin-top:4px;}
+
+/* PROGRESS BAR */
+#progress{position:fixed;top:56px;left:0;height:2px;background:linear-gradient(90deg,var(--py-yellow),var(--py-blue));transition:width .4s ease;z-index:99;}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}
+@keyframes pop{0%{transform:scale(1);}50%{transform:scale(1.18);}100%{transform:scale(1);}}
+
+/* SLIDE BG variants */
+#s1{background:radial-gradient(ellipse at 30% 60%,#0f1f12 0%,var(--bg) 65%);}
+#s2{background:radial-gradient(ellipse at 70% 30%,#0d101f 0%,var(--bg) 65%);}
+#s3{background:radial-gradient(ellipse at 50% 70%,#120a1e 0%,var(--bg) 65%);}
+#s4{background:radial-gradient(ellipse at 30% 40%,#0a161f 0%,var(--bg) 65%);}
+#s5{background:radial-gradient(ellipse at 60% 50%,#1a0d10 0%,var(--bg) 65%);}
+#s6{background:radial-gradient(ellipse at 40% 30%,#0d1a12 0%,var(--bg) 65%);}
+#s7{background:radial-gradient(ellipse at 70% 60%,#100a1e 0%,var(--bg) 65%);}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="logos">
+    <div class="ieee-logo">IEEE</div>
+    <div class="sep">×</div>
+    <div class="cs-badge">Computer Society</div>
+    <div class="sep">×</div>
+    <div class="ci-badge">Computational Intelligence Society</div>
+  </div>
+  <div class="pyvibe-brand"><span class="py">Py</span><span class="vibe">Vibe</span></div>
+  <div id="slide-counter">01 / 08</div>
+</div>
+
+<!-- PROGRESS BAR -->
+<div id="progress" style="width:12.5%"></div>
+
+<!-- ═══════════════ SLIDES ═══════════════ -->
+<div id="deck">
+
+  <!-- SLIDE 0 · TITLE -->
+  <div class="slide active" id="s0">
+    <div class="year-badge">2026 ✦</div>
+    <div class="t-eyebrow">IEEE CS × CIS · PyVibe<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PyVibe 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a12;
+  --surface: #12121e;
+  --card: #1a1a2e;
+  --py-yellow: #FFD43B;
+  --py-blue: #4B8BBE;
+  --accent: #00f5c4;
+  --pink: #ff6b9d;
+  --text: #e8e8f0;
+  --muted: #7a7a9a;
+  --border: rgba(255,212,59,0.15);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;user-select:none;}
+#deck{width:100vw;height:100vh;position:relative;}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:76px 80px 80px;opacity:0;pointer-events:none;transform:translateX(60px);transition:opacity .45s ease,transform .45s ease;text-align:center;}
+.slide.active{opacity:1;pointer-events:all;transform:translateX(0);}
+.slide.exit{opacity:0;transform:translateX(-60px);}
+
+/* TOPBAR */
+#topbar{position:fixed;top:0;left:0;right:0;height:56px;background:rgba(10,10,18,.96);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:100;backdrop-filter:blur(10px);}
+.logos{display:flex;align-items:center;gap:10px;}
+.ieee-logo{font-family:'Space Mono',monospace;font-size:11px;color:var(--py-blue);border:1.5px solid var(--py-blue);padding:3px 8px;border-radius:3px;letter-spacing:2px;font-weight:700;}
+.cs-badge{font-size:10px;padding:3px 7px;border-radius:3px;font-family:'Space Mono',monospace;letter-spacing:.5px;background:rgba(75,139,190,.14);color:var(--py-blue);border:1px solid rgba(75,139,190,.3);}
+.ci-badge{font-size:10px;padding:3px 7px;border-radius:3px;font-family:'Space Mono',monospace;letter-spacing:.5px;background:rgba(0,245,196,.1);color:var(--accent);border:1px solid rgba(0,245,196,.25);}
+.sep{color:var(--muted);font-size:14px;}
+.pyvibe-brand{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;letter-spacing:-.5px;}
+.pyvibe-brand .py{color:var(--py-yellow);}
+.pyvibe-brand .vibe{color:var(--py-blue);}
+#slide-counter{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);}
+
+/* NAV */
+#nav{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;z-index:100;}
+.nav-btn{background:var(--card);border:1px solid var(--border);color:var(--text);width:46px;height:46px;border-radius:50%;cursor:pointer;font-size:18px;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+.nav-btn:hover{background:var(--py-yellow);color:#000;border-color:var(--py-yellow);transform:scale(1.08);}
+.dots{display:flex;gap:8px;align-items:center;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted);cursor:pointer;transition:all .2s;}
+.dot.active{background:var(--py-yellow);transform:scale(1.5);}
+
+/* keyboard hint */
+#keyhint{position:fixed;bottom:26px;right:28px;font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;}
+
+/* ── SLIDE 0 TITLE ── */
+#s0{background:radial-gradient(ellipse at 65% 45%,#16163a 0%,var(--bg) 68%);}
+#s0::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23FFD43B' fill-opacity='0.035'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/svg%3E");}
+.t-eyebrow{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:18px;animation:fadeUp .7s .2s both;}
+.t-main{font-size:clamp(70px,11vw,120px);font-weight:800;line-height:.88;margin-bottom:18px;animation:fadeUp .7s .3s both;}
+.t-main .py{color:var(--py-yellow);}
+.t-main .vibe{color:var(--py-blue);}
+.t-sub{font-size:17px;color:var(--muted);margin-bottom:36px;animation:fadeUp .7s .4s both;}
+.t-tags{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;animation:fadeUp .7s .5s both;}
+.tag{padding:7px 16px;border-radius:40px;font-size:12px;font-family:'Space Mono',monospace;}
+.tag-y{background:rgba(255,212,59,.1);color:var(--py-yellow);border:1px solid rgba(255,212,59,.3);}
+.tag-b{background:rgba(75,139,190,.12);color:var(--py-blue);border:1px solid rgba(75,139,190,.3);}
+.tag-g{background:rgba(0,245,196,.08);color:var(--accent);border:1px solid rgba(0,245,196,.2);}
+.year-badge{position:absolute;top:76px;right:80px;font-family:'Space Mono',monospace;font-size:12px;color:var(--py-yellow);border:1px solid var(--border);padding:5px 12px;border-radius:4px;animation:fadeUp .7s .6s both;}
+.snake-deco{position:absolute;bottom:90px;right:70px;font-size:80px;opacity:.07;animation:float 4s ease-in-out infinite;}
+
+/* ── SHARED ── */
+.slide-label{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:10px;}
+.slide-title{font-size:clamp(30px,3.8vw,50px);font-weight:800;margin-bottom:28px;line-height:1.1;}
+.slide-title .hl{color:var(--py-yellow);}
+.slide-title .hl2{color:var(--py-blue);}
+
+/* CARDS GRID */
+.cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:100%;max-width:880px;}
+.concept-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:26px 20px;text-align:left;transition:transform .2s,border-color .2s;cursor:default;}
+.concept-card:hover{transform:translateY(-5px);border-color:var(--py-yellow);}
+.card-icon{font-size:34px;margin-bottom:12px;}
+.card-title{font-weight:700;font-size:15px;margin-bottom:7px;color:var(--py-yellow);}
+.card-desc{font-size:13px;color:var(--muted);line-height:1.6;}
+
+/* CODE BLOCK */
+.code-wrap{background:#0d0d1a;border:1px solid rgba(75,139,190,.25);border-radius:12px;padding:22px 26px;width:100%;max-width:780px;text-align:left;position:relative;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.9;}
+.code-wrap .lang-tag{position:absolute;top:-11px;left:20px;background:var(--py-blue);color:#fff;font-size:10px;padding:2px 10px;border-radius:20px;font-family:'Space Mono',monospace;letter-spacing:1px;}
+.kw{color:#cc99cd;}.fn{color:var(--py-yellow);}.str{color:#7ec699;}.num{color:#f08d49;}.com{color:#5a5a7a;font-style:italic;}.var{color:#9cdcfe;}.op{color:var(--accent);}
+
+/* INTERACTIVE REPL */
+.repl-container{width:100%;max-width:760px;}
+.repl-header{background:#111122;border:1px solid rgba(75,139,190,.3);border-bottom:none;border-radius:12px 12px 0 0;padding:10px 18px;display:flex;align-items:center;gap:8px;}
+.repl-dot{width:12px;height:12px;border-radius:50%;}
+.rd1{background:#ff5f57;}.rd2{background:#febc2e;}.rd3{background:#28c840;}
+.repl-title{margin-left:8px;font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);}
+.repl-body{background:#0a0a14;border:1px solid rgba(75,139,190,.3);border-top:none;border-radius:0 0 12px 12px;padding:16px 18px;}
+#repl-input{width:100%;background:transparent;border:none;outline:none;color:var(--py-yellow);font-family:'JetBrains Mono',monospace;font-size:14px;caret-color:var(--accent);}
+#repl-output{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent);min-height:28px;margin-top:10px;white-space:pre-wrap;line-height:1.7;}
+.repl-hint{font-size:11px;color:var(--muted);margin-top:8px;font-family:'Space Mono',monospace;}
+.run-btn{margin-top:12px;background:var(--py-yellow);color:#000;border:none;padding:9px 22px;border-radius:8px;font-family:'Space Mono',monospace;font-size:12px;cursor:pointer;font-weight:700;letter-spacing:1px;transition:all .2s;}
+.run-btn:hover{background:#fff;transform:scale(1.04);}
+
+/* QUIZ */
+.quiz-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:30px 34px;max-width:680px;width:100%;text-align:left;}
+.quiz-q{font-size:17px;font-weight:600;margin-bottom:22px;color:var(--text);line-height:1.55;}
+.quiz-options{display:flex;flex-direction:column;gap:11px;}
+.q-opt{background:#0f0f1e;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:13px 18px;cursor:pointer;font-size:13px;transition:all .2s;display:flex;align-items:center;gap:12px;font-family:'JetBrains Mono',monospace;color:var(--text);}
+.q-opt:hover{border-color:var(--py-blue);background:rgba(75,139,190,.08);}
+.q-opt.correct{border-color:var(--accent)!important;background:rgba(0,245,196,.1)!important;color:var(--accent);}
+.q-opt.wrong{border-color:var(--pink)!important;background:rgba(255,107,157,.08)!important;color:var(--pink);}
+.q-opt.disabled{pointer-events:none;}
+.opt-badge{width:26px;height:26px;border-radius:6px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;}
+#quiz-feedback{margin-top:16px;font-size:14px;font-weight:600;min-height:22px;}
+#quiz-feedback.ok{color:var(--accent);}
+#quiz-feedback.fail{color:var(--pink);}
+.next-quiz-btn{margin-top:14px;background:var(--py-blue);color:#fff;border:none;padding:9px 20px;border-radius:8px;font-family:'Space Mono',monospace;font-size:11px;cursor:pointer;font-weight:700;display:none;transition:all .2s;}
+.next-quiz-btn:hover{background:var(--py-yellow);color:#000;}
+
+/* VARIABLES SLIDE */
+.var-demo{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:820px;width:100%;}
+.var-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 22px;text-align:left;}
+.var-card h4{font-size:13px;font-family:'Space Mono',monospace;color:var(--py-yellow);margin-bottom:12px;letter-spacing:1px;}
+.dtype-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px;font-family:'JetBrains Mono',monospace;}
+.dtype-badge{padding:2px 8px;border-radius:4px;font-size:10px;font-family:'Space Mono',monospace;letter-spacing:.5px;}
+.dt-int{background:rgba(240,141,73,.15);color:#f08d49;border:1px solid rgba(240,141,73,.3);}
+.dt-str{background:rgba(126,198,153,.12);color:#7ec699;border:1px solid rgba(126,198,153,.3);}
+.dt-float{background:rgba(204,153,205,.12);color:#cc99cd;border:1px solid rgba(204,153,205,.3);}
+.dt-bool{background:rgba(0,245,196,.1);color:var(--accent);border:1px solid rgba(0,245,196,.25);}
+.dt-list{background:rgba(75,139,190,.12);color:var(--py-blue);border:1px solid rgba(75,139,190,.3);}
+
+/* TYPE GUESSER GAME */
+.game-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px 32px;max-width:660px;width:100%;}
+.game-score{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);margin-bottom:18px;display:flex;justify-content:space-between;}
+.game-score span{color:var(--py-yellow);}
+.game-value{font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:600;color:var(--text);margin-bottom:22px;text-align:center;padding:16px;background:#0f0f1e;border-radius:10px;border:1px solid rgba(255,255,255,.05);}
+.dtype-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.dtype-btn{padding:10px 18px;border-radius:8px;font-family:'Space Mono',monospace;font-size:12px;cursor:pointer;border:1.5px solid;transition:all .2s;font-weight:700;}
+.dtype-btn:hover{transform:scale(1.06);}
+.btn-int{color:#f08d49;border-color:#f08d49;background:rgba(240,141,73,.08);}
+.btn-float{color:#cc99cd;border-color:#cc99cd;background:rgba(204,153,205,.08);}
+.btn-str{color:#7ec699;border-color:#7ec699;background:rgba(126,198,153,.08);}
+.btn-bool{color:var(--accent);border-color:var(--accent);background:rgba(0,245,196,.06);}
+.btn-list{color:var(--py-blue);border-color:var(--py-blue);background:rgba(75,139,190,.08);}
+#game-feedback{margin-top:16px;text-align:center;font-size:15px;font-weight:600;min-height:24px;}
+
+/* AGENDA */
+.agenda-list{display:flex;flex-direction:column;gap:14px;max-width:620px;width:100%;}
+.agenda-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 22px;display:flex;align-items:center;gap:18px;text-align:left;transition:border-color .2s;}
+.agenda-item:hover{border-color:var(--py-yellow);}
+.ag-num{font-family:'Space Mono',monospace;font-size:20px;font-weight:700;color:var(--py-yellow);width:36px;flex-shrink:0;}
+.ag-text h4{font-size:16px;font-weight:700;color:var(--text);}
+.ag-text p{font-size:12px;color:var(--muted);margin-top:3px;}
+
+/* OUTRO */
+#s_end{background:radial-gradient(ellipse at 40% 55%,#0d1a2e 0%,var(--bg) 65%);}
+.end-big{font-size:clamp(50px,8vw,90px);font-weight:800;line-height:.9;margin-bottom:20px;animation:fadeUp .7s .2s both;}
+.end-big .py{color:var(--py-yellow);}
+.end-big .vibe{color:var(--py-blue);}
+.end-sub{font-size:16px;color:var(--muted);animation:fadeUp .7s .35s both;margin-bottom:30px;}
+.clap-row{display:flex;gap:16px;justify-content:center;animation:fadeUp .7s .5s both;font-size:36px;}
+.presenter-badge{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 28px;animation:fadeUp .7s .6s both;margin-top:6px;}
+.presenter-badge p{font-size:12px;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:1px;}
+.presenter-badge h3{font-size:17px;font-weight:700;color:var(--text);margin-top:4px;}
+
+/* PROGRESS BAR */
+#progress{position:fixed;top:56px;left:0;height:2px;background:linear-gradient(90deg,var(--py-yellow),var(--py-blue));transition:width .4s ease;z-index:99;}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}
+@keyframes pop{0%{transform:scale(1);}50%{transform:scale(1.18);}100%{transform:scale(1);}}
+
+/* SLIDE BG variants */
+#s1{background:radial-gradient(ellipse at 30% 60%,#0f1f12 0%,var(--bg) 65%);}
+#s2{background:radial-gradient(ellipse at 70% 30%,#0d101f 0%,var(--bg) 65%);}
+#s3{background:radial-gradient(ellipse at 50% 70%,#120a1e 0%,var(--bg) 65%);}
+#s4{background:radial-gradient(ellipse at 30% 40%,#0a161f 0%,var(--bg) 65%);}
+#s5{background:radial-gradient(ellipse at 60% 50%,#1a0d10 0%,var(--bg) 65%);}
+#s6{background:radial-gradient(ellipse at 40% 30%,#0d1a12 0%,var(--bg) 65%);}
+#s7{background:radial-gradient(ellipse at 70% 60%,#100a1e 0%,var(--bg) 65%);}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="logos">
+    <div class="ieee-logo">IEEE</div>
+    <div class="sep">×</div>
+    <div class="cs-badge">Computer Society</div>
+    <div class="sep">×</div>
+    <div class="ci-badge">Computational Intelligence Society</div>
+  </div>
+  <div class="pyvibe-brand"><span class="py">Py</span><span class="vibe">Vibe</span></div>
+  <div id="slide-counter">01 / 08</div>
+</div>
+
+<!-- PROGRESS BAR -->
+<div id="progress" style="width:12.5%"></div>
+
+<!-- ═══════════════ SLIDES ═══════════════ -->
+<div id="deck">
+
+  <!-- SLIDE 0 · TITLE -->
+  <div class="slide active" id="s0">
+    <div class="year-badge">2026 ✦</div>
+    <div class="t-eyebrow">IEEE CS × CIS · Python Workshop</div>
+    <div class="t-main"><span class="py">Py</span><span class="vibe">Vibe</span></div>
+    <div class="t-sub">Learn Python. Feel the vibe. Build anything.</div>
+    <div class="t-tags">
+      <span class="tag tag-y">🐍 Python</span> 
+      <span class="tag tag-g">⚡ Beginner Friendly</span>
+      <span class="tag tag-y">🎯 Hands-On</span>
+      <span class="tag tag-b">📅 2026</span>
+    </div>
+    <div class="snake-deco">🐍</div>
+  </div>
+
+  <!-- SLIDE 1 · AGENDA -->
+  <div class="slide" id="s1">
+    <div class="slide-label">What we cover today</div>
+    <div class="slide-title">Today's <span class="hl">Agenda</span></div>
+    <div class="agenda-list">
+      <div class="agenda-item">
+        <div class="ag-num">01</div>
+        <div class="ag-text"><h4>Introduction to Programming</h4><p>What is code? Why Python? Real-world uses 🌍</p></div>
+      </div>
+      <div class="agenda-item">
+        <div class="ag-num">02</div>
+        <div class="ag-text"><h4>Variables & Data Types</h4><p>Storing data — int, float, str, bool, list 📦</p></div>
+      </div>
+      <div class="agenda-item">
+        <div class="ag-num">03</div>
+        <div class="ag-text"><h4>Live Coding </h4><p>Type code yourself, guess the types, win! 🏆</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 · WHAT IS PROGRAMMING -->
+  <div class="slide" id="s2">
+    <div class="slide-label">Topic 1</div>
+    <div class="slide-title">What is <span class="hl">Programming?</span></div>
+    <div class="cards-grid">
+      <div class="concept-card">
+        <div class="card-icon">🧠</div>
+        <div class="card-title">Instructions</div>
+        <div class="card-desc">Programming is giving step-by-step instructions to a computer — like a recipe, but for machines.</div>
+      </div>
+      <div class="concept-card">
+        <div class="card-icon">🌍</div>
+        <div class="card-title">Real World Uses</div>
+        <div class="card-desc">Instagram, Netflix, ChatGPT, self-driving cars — all built with code. You're learning the same craft!</div>
+      </div>
+      <div class="concept-card">
+        <div class="card-icon">🐍</div>
+        <div class="card-title">Why Python?</div>
+        <div class="card-desc">Simple English-like syntax. Used in AI, web, science, automation. Perfect for beginners & pros alike.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 · FIRST PYTHON CODE -->
+  <div class="slide" id="s3">
+    <div class="slide-label">Topic 1 · Live Code</div>
+    <div class="slide-title">Your <span class="hl">First</span> Python Code 🚀</div>
+    <div class="code-wrap">
+      <span class="lang-tag">PYTHON</span>
+      <div><span class="com"># This is your first Python program!</span></div>
+      <div><span class="fn">print</span>(<span class="str">"Hello, PyVibe 2026! 🎉"</span>)</div>
+      <div>&nbsp;</div>
+      <div><span class="com"># Python is simple — no semicolons, no curly braces</span></div>
+      <div><span class="var">name</span> <span class="op">=</span> <span class="str">"Vibe Coder"</span></div>
+      <div><span class="fn">print</span>(<span class="str">"Welcome,"</span>, <span class="var">name</span>)</div>
+      <div>&nbsp;</div>
+      <div><span class="com"># Math works as you'd expect</span></div>
+      <div><span class="fn">print</span>(<span class="num">2</span> <span class="op">+</span> <span class="num">2</span>)&nbsp;&nbsp;&nbsp;&nbsp;<span class="com"># Output: 4</span></div>
+      <div><span class="fn">print</span>(<span class="num">10</span> <span class="op">**</span> <span class="num">2</span>)&nbsp;&nbsp;&nbsp;<span class="com"># Output: 100  (power!)</span></div>
+    </div>
+    <p style="margin-top:16px;font-size:13px;color:var(--muted);font-family:'Space Mono',monospace;">💡 Python reads top → bottom, left → right. Just like English!</p>
+  </div>
+
+  <!-- SLIDE 4 · TRY IT YOURSELF – REPL -->
+  <div class="slide" id="s4">
+    <div class="slide-label">Interactive</div>
+    <div class="slide-title">Try it <span class="hl">Yourself!</span> ⚡</div>
+    <div class="repl-container">
+      <div class="repl-header">
+        <div class="repl-dot rd1"></div>
+        <div class="repl-dot rd2"></div>
+        <div class="repl-dot rd3"></div>
+        <div class="repl-title">PyVibe Mini Python Shell</div>
+      </div>
+      <div class="repl-body">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);margin-bottom:6px;">>>> <input id="repl-input" type="text" placeholder='type: print("Hello!") and click Run' spellcheck="false" autocomplete="off"></div>
+        <div id="repl-output"></div>
+        <div class="repl-hint">Try: print("your name") · 5 + 3 · "py" * 3 · print(2**10)</div>
+      </div>
+    </div>
+    <button class="run-btn" onclick="runRepl()">▶ RUN CODE</button>
+  </div>
+
+  <!-- SLIDE 5 · VARIABLES & DATA TYPES -->
+  <div class="slide" id="s5">
+    <div class="slide-label">Topic 2</div>
+    <div class="slide-title">Variables &amp; <span class="hl">Data Types</span> 📦</div>
+    <div class="var-demo">
+      <div class="var-card">
+        <h4>STORING DATA</h4>
+        <div class="dtype-row"><span class="dtype-badge dt-int">int</span> <span class="var">age</span> <span class="op">=</span> <span class="num">20</span> &nbsp;<span class="com"># whole number</span></div>
+        <div class="dtype-row"><span class="dtype-badge dt-float">float</span> <span class="var">pi</span> <span class="op">=</span> <span class="num">3.14</span> &nbsp;<span class="com"># decimal</span></div>
+        <div class="dtype-row"><span class="dtype-badge dt-str">str</span> <span class="var">city</span> <span class="op">=</span> <span class="str">"Mumbai"</span></div>
+        <div class="dtype-row"><span class="dtype-badge dt-bool">bool</span> <span class="var">ok</span> <span class="op">=</span> <span class="kw">True</span></div>
+        <div class="dtype-row"><span class="dtype-badge dt-list">list</span> <span class="var">nums</span> <span class="op">=</span> [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>]</div>
+      </div>
+      <div class="var-card">
+        <h4>WHAT IS A VARIABLE?</h4>
+        <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:14px;">A variable is like a <strong style="color:var(--py-yellow)">labeled box</strong> 📦 that stores a value. You name it, Python remembers it.</p>
+        <div style="background:#0f0f1e;border-radius:8px;padding:12px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.8;">
+          <div><span class="var">score</span> <span class="op">=</span> <span class="num">100</span></div>
+          <div><span class="var">score</span> <span class="op">=</span> <span class="var">score</span> <span class="op">+</span> <span class="num">50</span></div>
+          <div><span class="fn">print</span>(<span class="var">score</span>) <span class="com"># 150</span></div>
+        </div>
+        <p style="font-size:12px;color:var(--accent);margin-top:10px;">💡 Variables can change — that's the point!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 · TYPE GUESSER GAME -->
+  <div class="slide" id="s6">
+    <div class="slide-label">Mini Game 🎮</div>
+    <div class="slide-title">Guess the <span class="hl">Data Type!</span></div>
+    <div class="game-box">
+      <div class="game-score">
+        <span>Score: <span id="g-score">0</span> / 10</span>
+        <span>Question: <span id="g-q">1</span> / 10</span>
+      </div>
+      <div class="game-value" id="g-val">Loading...</div>
+      <div class="dtype-btns">
+        <button class="dtype-btn btn-int" onclick="checkType('int')">int</button>
+        <button class="dtype-btn btn-float" onclick="checkType('float')">float</button>
+        <button class="dtype-btn btn-str" onclick="checkType('str')">str</button>
+        <button class="dtype-btn btn-bool" onclick="checkType('bool')">bool</button>
+        <button class="dtype-btn btn-list" onclick="checkType('list')">list</button>
+      </div>
+      <div id="game-feedback"></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 · QUIZ -->
+  <div class="slide" id="s7">
+    <div class="slide-label">Quick Quiz 🧠</div>
+    <div class="slide-title">Test Your <span class="hl">Knowledge!</span></div>
+    <div class="quiz-box">
+      <div class="quiz-q" id="quiz-question">Loading...</div>
+      <div class="quiz-options" id="quiz-opts"></div>
+      <div id="quiz-feedback"></div>
+      <button class="next-quiz-btn" id="next-quiz-btn" onclick="nextQuestion()">Next Question →</button>
+    </div>
+  </div>
+
+  <!-- SLIDE 8 · END -->
+  <div class="slide" id="s_end">
+    <div class="t-eyebrow" style="animation:fadeUp .7s .1s both;">You've survived PyVibe 2026 🎉</div>
+    <div class="end-big"><span class="py">Keep</span><br><span class="vibe">Coding!</span></div>
+    <div class="end-sub">IEEE CS × Computational Intelligence Society · 2026</div>
+    <div class="clap-row">🐍 🚀 💻 🏆 ⚡ 🎯</div>
+    <div class="presenter-badge" style="margin-top:22px;">
+      <p>CONDUCTED BY</p>
+      <h3>Computer Society &amp; Computational Intelligence Society — IEEE</h3>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- NAVIGATION -->
+<div id="nav">
+  <button class="nav-btn" onclick="prevSlide()">←</button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+
+<div id="keyhint">← → ARROW KEYS</div>
+
+<script>
+// ─── SLIDE ENGINE ───────────────────────────────────────────
+const slideIds = ['s0','s1','s2','s3','s4','s5','s6','s7','s_end'];
+let cur = 0;
+const total = slideIds.length;
+
+const dotsEl = document.getElementById('dots');
+const counterEl = document.getElementById('slide-counter');
+const progressEl = document.getElementById('progress');
+
+// build dots
+slideIds.forEach((_,i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0?' active':'');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n){
+  if(n<0||n>=total) return;
+  document.getElementById(slideIds[cur]).classList.remove('active');
+  document.getElementById(slideIds[cur]).classList.add('exit');
+  setTimeout(()=>document.getElementById(slideIds[cur-((cur>0?1:0))]).classList.remove('exit'),500);
+  cur = n;
+  document.getElementById(slideIds[cur]).classList.add('active');
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===cur));
+  const num = String(cur+1).padStart(2,'0');
+  counterEl.textContent = num + ' / ' + String(total).padStart(2,'0');
+  progressEl.style.width = ((cur+1)/total*100) + '%';
+  if(cur===6) initGame();
+  if(cur===7) initQuiz();
+}
+function nextSlide(){ goTo(cur+1); }
+function prevSlide(){ goTo(cur-1); }
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ') nextSlide();
+  if(e.key==='ArrowLeft') prevSlide();
+});
+
+// ─── MINI REPL ───────────────────────────────────────────────
+function runRepl(){
+  const inp = document.getElementById('repl-input').value.trim();
+  const out = document.getElementById('repl-output');
+  if(!inp){out.textContent='⚠ Type something first!';return;}
+
+  let result = '';
+  try {
+    // Safe eval subset
+    const printRegex = /^print\((.+)\)$/;
+    if(printRegex.test(inp)){
+      const inner = inp.replace(/^print\(/,'').replace(/\)$/,'');
+      // handle string concat print("x", y)
+      const parts = inner.split(',').map(p=>p.trim()).map(p=>{
+        if((p.startsWith('"')&&p.endsWith('"'))||(p.startsWith("'")&&p.endsWith("'")))
+          return p.slice(1,-1);
+        // numeric expr
+        try{ return Function('"use strict";return ('+p+')')(); }
+        catch(e){ return p; }
+      });
+      result = '>>> ' + parts.join(' ');
+    } else if(/^[\d\s\+\-\*\/\.\(\)\*\*\%]+$/.test(inp)){
+      result = '>>> ' + Function('"use strict";return ('+inp.replace(/\*\*/g,'**')+')')();
+    } else if(/^["'].*["']\s*\*\s*\d+$/.test(inp)){
+      const [strPart, num] = inp.split('*');
+      const s = strPart.trim().slice(1,-1);
+      result = '>>> ' + s.repeat(parseInt(num.trim()));
+    } else if(/^["'].*["']\s*\+\s*["'].*["']$/.test(inp)){
+      const m = inp.match(/^(["'])(.*?)\1\s*\+\s*(["'])(.*?)\3$/);
+      if(m) result = '>>> ' + m[2] + m[4];
+    } else {
+      result = '>>> (Try: print("Hi") or 2+2 or "py"*3)';
+    }
+  } catch(e){ result = '>>> Error: ' + e.message; }
+  out.textContent = result;
+  out.style.animation = 'none';
+  requestAnimationFrame(()=>out.style.animation='fadeUp .3s');
+}
+document.getElementById('repl-input').addEventListener('keydown',e=>{if(e.key==='Enter')runRepl();});
+
+// ─── TYPE GUESSER GAME ───────────────────────────────────────
+const gameData = [
+  {val:'42',              type:'int'},
+  {val:'"Hello World"',   type:'str'},
+  {val:'3.14159',         type:'float'},
+  {val:'True',            type:'bool'},
+  {val:'[1, 2, 3, 4]',    type:'list'},
+  {val:'"PyVibe 2026"',   type:'str'},
+  {val:'0',               type:'int'},
+  {val:'False',           type:'bool'},
+  {val:'99.9',            type:'float'},
+  {val:'["a","b","c"]',   type:'list'},
+];
+let gIdx=0, gScore=0, gAnswered=false;
+function initGame(){
+  gIdx=0; gScore=0; gAnswered=false;
+  showGameQ();
+}
+function showGameQ(){
+  if(gIdx>=gameData.length){
+    document.getElementById('g-val').textContent='🏆 Game Over!';
+    document.getElementById('game-feedback').innerHTML=
+      `<span style="color:var(--py-yellow);font-size:18px;">Final Score: ${gScore}/10 — ${gScore>=7?'🔥 Awesome!':gScore>=4?'👍 Good job!':'💪 Keep practising!'}</span>`;
+    document.querySelectorAll('.dtype-btn').forEach(b=>b.disabled=true);
+    return;
+  }
+  document.getElementById('g-val').textContent = gameData[gIdx].val;
+  document.getElementById('g-score').textContent = gScore;
+  document.getElementById('g-q').textContent = gIdx+1;
+  document.getElementById('game-feedback').textContent='';
+  document.querySelectorAll('.dtype-btn').forEach(b=>b.disabled=false);
+  gAnswered=false;
+}
+function checkType(chosen){
+  if(gAnswered) return;
+  gAnswered=true;
+  const correct = gameData[gIdx].type;
+  const fb = document.getElementById('game-feedback');
+  if(chosen===correct){
+    gScore++;
+    fb.innerHTML=`<span style="color:var(--accent)">✅ Correct! It is <strong>${correct}</strong></span>`;
+  } else {
+    fb.innerHTML=`<span style="color:var(--pink)">❌ Nope! It was <strong>${correct}</strong>, not ${chosen}</span>`;
+  }
+  document.getElementById('g-score').textContent=gScore;
+  gIdx++;
+  setTimeout(showGameQ, 1400);
+}
+
+// ─── QUIZ ────────────────────────────────────────────────────
+const quizData = [
+  {
+    q:'What will this print?\n\nprint(2 ** 3)',
+    opts:['5','6','8','9'],
+    ans:2,
+    exp:'** is power. 2³ = 8 ✔'
+  },
+  {
+    q:'Which of these is a valid Python variable name?',
+    opts:['2score','my_score','my-score','my score'],
+    ans:1,
+    exp:'Variable names can\'t start with a number, use hyphens, or have spaces.'
+  },
+  {
+    q:'What data type is: name = "PyVibe"?',
+    opts:['int','bool','str','float'],
+    ans:2,
+    exp:'Text in quotes is a string (str) in Python.'
+  },
+  {
+    q:'What does this output?\n\nprint("Py" * 3)',
+    opts:['Py3','PyPyPy','Py Py Py','Error'],
+    ans:1,
+    exp:'String * number repeats the string! "Py" × 3 = "PyPyPy"'
+  },
+  {
+    q:'Which value is a boolean?',
+    opts:['"True"','1','True','true'],
+    ans:2,
+    exp:'Python booleans are True and False (capital T/F, no quotes).'
+  },
+];
+let qIdx=0, qScore=0, qAnswered=false;
+function initQuiz(){
+  qIdx=0; qScore=0; qAnswered=false;
+  renderQuestion();
+}
+function renderQuestion(){
+  if(qIdx>=quizData.length){
+    document.getElementById('quiz-question').innerHTML=
+      `🎊 Quiz Complete! You scored <span style="color:var(--py-yellow)">${qScore}/${quizData.length}</span>`;
+    document.getElementById('quiz-opts').innerHTML='';
+    document.getElementById('quiz-feedback').innerHTML=
+      qScore===quizData.length?'🔥 Perfect score! You\'re a Python pro!':
+      qScore>=3?'👍 Great work, keep coding!':'💪 Practice makes perfect!';
+    document.getElementById('next-quiz-btn').style.display='none';
+    return;
+  }
+  const q = quizData[qIdx];
+  document.getElementById('quiz-question').innerHTML = q.q.replace(/\n/g,'<br>');
+  const optsEl = document.getElementById('quiz-opts');
+  optsEl.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const btn = document.createElement('div');
+    btn.className='q-opt';
+    btn.innerHTML=`<div class="opt-badge">${['A','B','C','D'][i]}</div> ${o}`;
+    btn.onclick=()=>selectOpt(i, btn);
+    optsEl.appendChild(btn);
+  });
+  document.getElementById('quiz-feedback').textContent='';
+  document.getElementById('quiz-feedback').className='';
+  document.getElementById('next-quiz-btn').style.display='none';
+  qAnswered=false;
+}
+function selectOpt(chosen, el){
+  if(qAnswered) return;
+  qAnswered=true;
+  const q = quizData[qIdx];
+  const opts = document.querySelectorAll('.q-opt');
+  opts.forEach(o=>o.classList.add('disabled'));
+  const fb = document.getElementById('quiz-feedback');
+  if(chosen===q.ans){
+    el.classList.add('correct');
+    qScore++;
+    fb.textContent='✅ ' + q.exp;
+    fb.className='ok';
+  } else {
+    el.classList.add('wrong');
+    opts[q.ans].classList.add('correct');
+    fb.textContent='❌ ' + q.exp;
+    fb.className='fail';
+  }
+  document.getElementById('next-quiz-btn').style.display='block';
+}
+function nextQuestion(){
+  qIdx++;
+  renderQuestion();
+}
+
+// init
+initGame();
+initQuiz();
+</script>
+</body>
+</html></div>
+    <div class="t-main"><span class="py">Py</span><span class="vibe">Vibe</span></div>
+    <div class="t-sub">Learn Python. Feel the vibe. Build anything.</div>
+    <div class="t-tags">
+      <span class="tag tag-y">🐍 Python</span>
+      
+      <span class="tag tag-g">⚡ Beginner Friendly</span>
+      <span class="tag tag-y">🎯 Hands-On</span>
+      <span class="tag tag-b">📅 2026</span>
+    </div>
+    <div class="snake-deco">🐍</div>
+  </div>
+
+  <!-- SLIDE 1 · AGENDA -->
+  <div class="slide" id="s1">
+    <div class="slide-label">What we cover today</div>
+    <div class="slide-title">Today's <span class="hl">Agenda</span></div>
+    <div class="agenda-list">
+      <div class="agenda-item">
+        <div class="ag-num">01</div>
+        <div class="ag-text"><h4>Introduction to Programming</h4><p>What is code? Why Python? Real-world uses 🌍</p></div>
+      </div>
+      <div class="agenda-item">
+        <div class="ag-num">02</div>
+        <div class="ag-text"><h4>Variables & Data Types</h4><p>Storing data — int, float, str, bool, list 📦</p></div>
+      </div>
+      <div class="agenda-item">
+        <div class="ag-num">03</div>
+        <div class="ag-text"><h4>Live Coding + Quiz</h4><p>Type code yourself, guess the types, win! 🏆</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 · WHAT IS PROGRAMMING -->
+  <div class="slide" id="s2">
+    <div class="slide-label">Topic 1</div>
+    <div class="slide-title">What is <span class="hl">Programming?</span></div>
+    <div class="cards-grid">
+      <div class="concept-card">
+        <div class="card-icon">🧠</div>
+        <div class="card-title">Instructions</div>
+        <div class="card-desc">Programming is giving step-by-step instructions to a computer — like a recipe, but for machines.</div>
+      </div>
+      <div class="concept-card">
+        <div class="card-icon">🌍</div>
+        <div class="card-title">Real World Uses</div>
+        <div class="card-desc">Instagram, Netflix, ChatGPT, self-driving cars — all built with code. You're learning the same craft!</div>
+      </div>
+      <div class="concept-card">
+        <div class="card-icon">🐍</div>
+        <div class="card-title">Why Python?</div>
+        <div class="card-desc">Simple English-like syntax. Used in AI, web, science, automation. Perfect for beginners & pros alike.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 · FIRST PYTHON CODE -->
+  <div class="slide" id="s3">
+    <div class="slide-label">Topic 1 · Live Code</div>
+    <div class="slide-title">Your <span class="hl">First</span> Python Code 🚀</div>
+    <div class="code-wrap">
+      <span class="lang-tag">PYTHON</span>
+      <div><span class="com"># This is your first Python program!</span></div>
+      <div><span class="fn">print</span>(<span class="str">"Hello, PyVibe 2026! 🎉"</span>)</div>
+      <div>&nbsp;</div>
+      <div><span class="com"># Python is simple — no semicolons, no curly braces</span></div>
+      <div><span class="var">name</span> <span class="op">=</span> <span class="str">"Vibe Coder"</span></div>
+      <div><span class="fn">print</span>(<span class="str">"Welcome,"</span>, <span class="var">name</span>)</div>
+      <div>&nbsp;</div>
+      <div><span class="com"># Math works as you'd expect</span></div>
+      <div><span class="fn">print</span>(<span class="num">2</span> <span class="op">+</span> <span class="num">2</span>)&nbsp;&nbsp;&nbsp;&nbsp;<span class="com"># Output: 4</span></div>
+      <div><span class="fn">print</span>(<span class="num">10</span> <span class="op">**</span> <span class="num">2</span>)&nbsp;&nbsp;&nbsp;<span class="com"># Output: 100  (power!)</span></div>
+    </div>
+    <p style="margin-top:16px;font-size:13px;color:var(--muted);font-family:'Space Mono',monospace;">💡 Python reads top → bottom, left → right. Just like English!</p>
+  </div>
+
+  <!-- SLIDE 4 · TRY IT YOURSELF – REPL -->
+  <div class="slide" id="s4">
+    <div class="slide-label">Interactive</div>
+    <div class="slide-title">Try it <span class="hl">Yourself!</span> ⚡</div>
+    <div class="repl-container">
+      <div class="repl-header">
+        <div class="repl-dot rd1"></div>
+        <div class="repl-dot rd2"></div>
+        <div class="repl-dot rd3"></div>
+        <div class="repl-title">PyVibe Mini Python Shell</div>
+      </div>
+      <div class="repl-body">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);margin-bottom:6px;">>>> <input id="repl-input" type="text" placeholder='type: print("Hello!") and click Run' spellcheck="false" autocomplete="off"></div>
+        <div id="repl-output"></div>
+        <div class="repl-hint">Try: print("your name") · 5 + 3 · "py" * 3 · print(2**10)</div>
+      </div>
+    </div>
+    <button class="run-btn" onclick="runRepl()">▶ RUN CODE</button>
+  </div>
+
+  <!-- SLIDE 5 · VARIABLES & DATA TYPES -->
+  <div class="slide" id="s5">
+    <div class="slide-label">Topic 2</div>
+    <div class="slide-title">Variables &amp; <span class="hl">Data Types</span> 📦</div>
+    <div class="var-demo">
+      <div class="var-card">
+        <h4>STORING DATA</h4>
+        <div class="dtype-row"><span class="dtype-badge dt-int">int</span> <span class="var">age</span> <span class="op">=</span> <span class="num">20</span> &nbsp;<span class="com"># whole number</span></div>
+        <div class="dtype-row"><span class="dtype-badge dt-float">float</span> <span class="var">pi</span> <span class="op">=</span> <span class="num">3.14</span> &nbsp;<span class="com"># decimal</span></div>
+        <div class="dtype-row"><span class="dtype-badge dt-str">str</span> <span class="var">city</span> <span class="op">=</span> <span class="str">"Mumbai"</span></div>
+        <div class="dtype-row"><span class="dtype-badge dt-bool">bool</span> <span class="var">ok</span> <span class="op">=</span> <span class="kw">True</span></div>
+        <div class="dtype-row"><span class="dtype-badge dt-list">list</span> <span class="var">nums</span> <span class="op">=</span> [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>]</div>
+      </div>
+      <div class="var-card">
+        <h4>WHAT IS A VARIABLE?</h4>
+        <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:14px;">A variable is like a <strong style="color:var(--py-yellow)">labeled box</strong> 📦 that stores a value. You name it, Python remembers it.</p>
+        <div style="background:#0f0f1e;border-radius:8px;padding:12px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.8;">
+          <div><span class="var">score</span> <span class="op">=</span> <span class="num">100</span></div>
+          <div><span class="var">score</span> <span class="op">=</span> <span class="var">score</span> <span class="op">+</span> <span class="num">50</span></div>
+          <div><span class="fn">print</span>(<span class="var">score</span>) <span class="com"># 150</span></div>
+        </div>
+        <p style="font-size:12px;color:var(--accent);margin-top:10px;">💡 Variables can change — that's the point!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 · TYPE GUESSER GAME -->
+  <div class="slide" id="s6">
+    <div class="slide-label">Mini Game 🎮</div>
+    <div class="slide-title">Guess the <span class="hl">Data Type!</span></div>
+    <div class="game-box">
+      <div class="game-score">
+        <span>Score: <span id="g-score">0</span> / 10</span>
+        <span>Question: <span id="g-q">1</span> / 10</span>
+      </div>
+      <div class="game-value" id="g-val">Loading...</div>
+      <div class="dtype-btns">
+        <button class="dtype-btn btn-int" onclick="checkType('int')">int</button>
+        <button class="dtype-btn btn-float" onclick="checkType('float')">float</button>
+        <button class="dtype-btn btn-str" onclick="checkType('str')">str</button>
+        <button class="dtype-btn btn-bool" onclick="checkType('bool')">bool</button>
+        <button class="dtype-btn btn-list" onclick="checkType('list')">list</button>
+      </div>
+      <div id="game-feedback"></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 · QUIZ -->
+  <div class="slide" id="s7">
+    <div class="slide-label">Quick Quiz 🧠</div>
+    <div class="slide-title">Test Your <span class="hl">Knowledge!</span></div>
+    <div class="quiz-box">
+      <div class="quiz-q" id="quiz-question">Loading...</div>
+      <div class="quiz-options" id="quiz-opts"></div>
+      <div id="quiz-feedback"></div>
+      <button class="next-quiz-btn" id="next-quiz-btn" onclick="nextQuestion()">Next Question →</button>
+    </div>
+  </div>
+
+  <!-- SLIDE 8 · END -->
+  <div class="slide" id="s_end">
+    <div class="t-eyebrow" style="animation:fadeUp .7s .1s both;">You've survived PyVibe 2026 🎉</div>
+    <div class="end-big"><span class="py">Keep</span><br><span class="vibe">Coding!</span></div>
+    <div class="end-sub">IEEE CS × Computational Intelligence Society · 2026</div>
+    <div class="clap-row">🐍 🚀 💻 🏆 ⚡ 🎯</div>
+    <div class="presenter-badge" style="margin-top:22px;">
+      <p>CONDUCTED BY</p>
+      <h3>Computer Society &amp; Computational Intelligence Society — IEEE</h3>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- NAVIGATION -->
+<div id="nav">
+  <button class="nav-btn" onclick="prevSlide()">←</button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+
+<div id="keyhint">← → ARROW KEYS</div>
+
+<script>
+// ─── SLIDE ENGINE ───────────────────────────────────────────
+const slideIds = ['s0','s1','s2','s3','s4','s5','s6','s7','s_end'];
+let cur = 0;
+const total = slideIds.length;
+
+const dotsEl = document.getElementById('dots');
+const counterEl = document.getElementById('slide-counter');
+const progressEl = document.getElementById('progress');
+
+// build dots
+slideIds.forEach((_,i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0?' active':'');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n){
+  if(n<0||n>=total) return;
+  document.getElementById(slideIds[cur]).classList.remove('active');
+  document.getElementById(slideIds[cur]).classList.add('exit');
+  setTimeout(()=>document.getElementById(slideIds[cur-((cur>0?1:0))]).classList.remove('exit'),500);
+  cur = n;
+  document.getElementById(slideIds[cur]).classList.add('active');
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===cur));
+  const num = String(cur+1).padStart(2,'0');
+  counterEl.textContent = num + ' / ' + String(total).padStart(2,'0');
+  progressEl.style.width = ((cur+1)/total*100) + '%';
+  if(cur===6) initGame();
+  if(cur===7) initQuiz();
+}
+function nextSlide(){ goTo(cur+1); }
+function prevSlide(){ goTo(cur-1); }
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ') nextSlide();
+  if(e.key==='ArrowLeft') prevSlide();
+});
+
+// ─── MINI REPL ───────────────────────────────────────────────
+function runRepl(){
+  const inp = document.getElementById('repl-input').value.trim();
+  const out = document.getElementById('repl-output');
+  if(!inp){out.textContent='⚠ Type something first!';return;}
+
+  let result = '';
+  try {
+    // Safe eval subset
+    const printRegex = /^print\((.+)\)$/;
+    if(printRegex.test(inp)){
+      const inner = inp.replace(/^print\(/,'').replace(/\)$/,'');
+      // handle string concat print("x", y)
+      const parts = inner.split(',').map(p=>p.trim()).map(p=>{
+        if((p.startsWith('"')&&p.endsWith('"'))||(p.startsWith("'")&&p.endsWith("'")))
+          return p.slice(1,-1);
+        // numeric expr
+        try{ return Function('"use strict";return ('+p+')')(); }
+        catch(e){ return p; }
+      });
+      result = '>>> ' + parts.join(' ');
+    } else if(/^[\d\s\+\-\*\/\.\(\)\*\*\%]+$/.test(inp)){
+      result = '>>> ' + Function('"use strict";return ('+inp.replace(/\*\*/g,'**')+')')();
+    } else if(/^["'].*["']\s*\*\s*\d+$/.test(inp)){
+      const [strPart, num] = inp.split('*');
+      const s = strPart.trim().slice(1,-1);
+      result = '>>> ' + s.repeat(parseInt(num.trim()));
+    } else if(/^["'].*["']\s*\+\s*["'].*["']$/.test(inp)){
+      const m = inp.match(/^(["'])(.*?)\1\s*\+\s*(["'])(.*?)\3$/);
+      if(m) result = '>>> ' + m[2] + m[4];
+    } else {
+      result = '>>> (Try: print("Hi") or 2+2 or "py"*3)';
+    }
+  } catch(e){ result = '>>> Error: ' + e.message; }
+  out.textContent = result;
+  out.style.animation = 'none';
+  requestAnimationFrame(()=>out.style.animation='fadeUp .3s');
+}
+document.getElementById('repl-input').addEventListener('keydown',e=>{if(e.key==='Enter')runRepl();});
+
+// ─── TYPE GUESSER GAME ───────────────────────────────────────
+const gameData = [
+  {val:'42',              type:'int'},
+  {val:'"Hello World"',   type:'str'},
+  {val:'3.14159',         type:'float'},
+  {val:'True',            type:'bool'},
+  {val:'[1, 2, 3, 4]',    type:'list'},
+  {val:'"PyVibe 2026"',   type:'str'},
+  {val:'0',               type:'int'},
+  {val:'False',           type:'bool'},
+  {val:'99.9',            type:'float'},
+  {val:'["a","b","c"]',   type:'list'},
+];
+let gIdx=0, gScore=0, gAnswered=false;
+function initGame(){
+  gIdx=0; gScore=0; gAnswered=false;
+  showGameQ();
+}
+function showGameQ(){
+  if(gIdx>=gameData.length){
+    document.getElementById('g-val').textContent='🏆 Game Over!';
+    document.getElementById('game-feedback').innerHTML=
+      `<span style="color:var(--py-yellow);font-size:18px;">Final Score: ${gScore}/10 — ${gScore>=7?'🔥 Awesome!':gScore>=4?'👍 Good job!':'💪 Keep practising!'}</span>`;
+    document.querySelectorAll('.dtype-btn').forEach(b=>b.disabled=true);
+    return;
+  }
+  document.getElementById('g-val').textContent = gameData[gIdx].val;
+  document.getElementById('g-score').textContent = gScore;
+  document.getElementById('g-q').textContent = gIdx+1;
+  document.getElementById('game-feedback').textContent='';
+  document.querySelectorAll('.dtype-btn').forEach(b=>b.disabled=false);
+  gAnswered=false;
+}
+function checkType(chosen){
+  if(gAnswered) return;
+  gAnswered=true;
+  const correct = gameData[gIdx].type;
+  const fb = document.getElementById('game-feedback');
+  if(chosen===correct){
+    gScore++;
+    fb.innerHTML=`<span style="color:var(--accent)">✅ Correct! It is <strong>${correct}</strong></span>`;
+  } else {
+    fb.innerHTML=`<span style="color:var(--pink)">❌ Nope! It was <strong>${correct}</strong>, not ${chosen}</span>`;
+  }
+  document.getElementById('g-score').textContent=gScore;
+  gIdx++;
+  setTimeout(showGameQ, 1400);
+}
+
+// ─── QUIZ ────────────────────────────────────────────────────
+const quizData = [
+  {
+    q:'What will this print?\n\nprint(2 ** 3)',
+    opts:['5','6','8','9'],
+    ans:2,
+    exp:'** is power. 2³ = 8 ✔'
+  },
+  {
+    q:'Which of these is a valid Python variable name?',
+    opts:['2score','my_score','my-score','my score'],
+    ans:1,
+    exp:'Variable names can\'t start with a number, use hyphens, or have spaces.'
+  },
+  {
+    q:'What data type is: name = "PyVibe"?',
+    opts:['int','bool','str','float'],
+    ans:2,
+    exp:'Text in quotes is a string (str) in Python.'
+  },
+  {
+    q:'What does this output?\n\nprint("Py" * 3)',
+    opts:['Py3','PyPyPy','Py Py Py','Error'],
+    ans:1,
+    exp:'String * number repeats the string! "Py" × 3 = "PyPyPy"'
+  },
+  {
+    q:'Which value is a boolean?',
+    opts:['"True"','1','True','true'],
+    ans:2,
+    exp:'Python booleans are True and False (capital T/F, no quotes).'
+  },
+];
+let qIdx=0, qScore=0, qAnswered=false;
+function initQuiz(){
+  qIdx=0; qScore=0; qAnswered=false;
+  renderQuestion();
+}
+function renderQuestion(){
+  if(qIdx>=quizData.length){
+    document.getElementById('quiz-question').innerHTML=
+      `🎊 Quiz Complete! You scored <span style="color:var(--py-yellow)">${qScore}/${quizData.length}</span>`;
+    document.getElementById('quiz-opts').innerHTML='';
+    document.getElementById('quiz-feedback').innerHTML=
+      qScore===quizData.length?'🔥 Perfect score! You\'re a Python pro!':
+      qScore>=3?'👍 Great work, keep coding!':'💪 Practice makes perfect!';
+    document.getElementById('next-quiz-btn').style.display='none';
+    return;
+  }
+  const q = quizData[qIdx];
+  document.getElementById('quiz-question').innerHTML = q.q.replace(/\n/g,'<br>');
+  const optsEl = document.getElementById('quiz-opts');
+  optsEl.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const btn = document.createElement('div');
+    btn.className='q-opt';
+    btn.innerHTML=`<div class="opt-badge">${['A','B','C','D'][i]}</div> ${o}`;
+    btn.onclick=()=>selectOpt(i, btn);
+    optsEl.appendChild(btn);
+  });
+  document.getElementById('quiz-feedback').textContent='';
+  document.getElementById('quiz-feedback').className='';
+  document.getElementById('next-quiz-btn').style.display='none';
+  qAnswered=false;
+}
+function selectOpt(chosen, el){
+  if(qAnswered) return;
+  qAnswered=true;
+  const q = quizData[qIdx];
+  const opts = document.querySelectorAll('.q-opt');
+  opts.forEach(o=>o.classList.add('disabled'));
+  const fb = document.getElementById('quiz-feedback');
+  if(chosen===q.ans){
+    el.classList.add('correct');
+    qScore++;
+    fb.textContent='✅ ' + q.exp;
+    fb.className='ok';
+  } else {
+    el.classList.add('wrong');
+    opts[q.ans].classList.add('correct');
+    fb.textContent='❌ ' + q.exp;
+    fb.className='fail';
+  }
+  document.getElementById('next-quiz-btn').style.display='block';
+}
+function nextQuestion(){
+  qIdx++;
+  renderQuestion();
+}
+
+// init
+initGame();
+initQuiz();
+</script>
+</body>
+</html>
